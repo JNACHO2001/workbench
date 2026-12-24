@@ -1,5 +1,5 @@
 @echo off
-echo This batchfile will download a Java 21 JRE (64bit) from https://www.sql-workbench.eu
+echo This batchfile will download a Java 25 JRE (64bit) from https://www.sql-workbench.eu
 echo to be used with SQL Workbench/J
 echo.
 

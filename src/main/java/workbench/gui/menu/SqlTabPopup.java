@@ -31,6 +31,7 @@ import workbench.gui.actions.InsertTabAction;
 import workbench.gui.actions.LockPanelAction;
 import workbench.gui.actions.MoveSqlTabLeft;
 import workbench.gui.actions.MoveSqlTabRight;
+import workbench.gui.actions.MoveTabToOtherPaneAction;
 import workbench.gui.actions.NewDbExplorerPanelAction;
 import workbench.gui.actions.OpenFileAction;
 import workbench.gui.actions.OpenFileDirAction;
@@ -38,6 +39,7 @@ import workbench.gui.actions.RemoveTabAction;
 import workbench.gui.actions.RenameTabAction;
 import workbench.gui.actions.RestoreClosedTabAction;
 import workbench.gui.actions.ToggleExtraConnection;
+import workbench.gui.actions.UnsplitTabsAction;
 import workbench.gui.actions.clipboard.CopyFileNameAction;
 import workbench.gui.sql.EditorPanel;
 import workbench.gui.sql.SqlPanel;
@@ -96,6 +98,15 @@ public class SqlTabPopup
     MoveSqlTabRight moveRight = new MoveSqlTabRight(mainWindow);
     moveRight.setEnabled(forIndex < lastIndex);
     this.add(moveRight);
+
+    if (forIndex > -1)
+    {
+      this.add(new MoveTabToOtherPaneAction(mainWindow, forIndex));
+    }
+    if (mainWindow.isTabViewSplit())
+    {
+      this.add(new UnsplitTabsAction(mainWindow));
+    }
 
     if (mainWindow.canUseSeparateConnection())
     {

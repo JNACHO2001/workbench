@@ -91,7 +91,7 @@ public class WbStarter
       versionNr = -1;
     }
 
-    final int minVersion = 21;
+    final int minVersion = 25;
     if (versionNr < minVersion)
     {
       final String javaHome = System.getProperty("java.home");

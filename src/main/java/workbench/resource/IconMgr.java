@@ -17,6 +17,7 @@
  */
 package workbench.resource;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RenderingHints;
@@ -30,6 +31,7 @@ import java.util.Map;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JComponent;
+import javax.swing.UIManager;
 
 import workbench.log.CallerInfo;
 import workbench.log.LogMgr;
@@ -350,6 +352,85 @@ public class IconMgr
     if (imageIconUrl != null)
     {
       result = new ImageIcon(imageIconUrl);
+      if (isDarkLookAndFeel())
+      {
+        result = adaptToDarkBackground(result);
+      }
+    }
+    return result;
+  }
+
+  /**
+   * Checks if the current Look &amp; Feel has a dark background, so that the dark gray icons are hard to see.
+   */
+  private static boolean isDarkLookAndFeel()
+  {
+    Color bg = UIManager.getColor("Panel.background");
+    if (bg == null) return false;
+    return (0.2126 * bg.getRed() + 0.7152 * bg.getGreen() + 0.0722 * bg.getBlue()) < 110;
+  }
+
+  /**
+   * The (neutral) color that is used for the dark gray parts of the icons on a dark background.
+   */
+  static final int DARK_MODE_ICON_COLOR = 0xB4BCC8;
+
+  private static ImageIcon adaptToDarkBackground(ImageIcon icon)
+  {
+    int width = icon.getIconWidth();
+    int height = icon.getIconHeight();
+    if (width <= 0 || height <= 0) return icon;
+
+    BufferedImage source = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+    Graphics2D g2d = source.createGraphics();
+    try
+    {
+      g2d.drawImage(icon.getImage(), 0, 0, null);
+    }
+    finally
+    {
+      g2d.dispose();
+    }
+    return new ImageIcon(lightenDarkPixels(source));
+  }
+
+  /**
+   * Replaces the dark, neutral (gray) pixels of an icon by a light gray.
+   * <p>
+   * The icons are drawn in a dark slate color, which can hardly be seen on a dark background.
+   * Pixels with a color (green, orange, blue...) and light pixels are not changed, and the transparency of
+   * all pixels is kept, so that the anti-aliased edges still look right.
+   *
+   * @param source the original image (TYPE_INT_ARGB)
+   * @return a new image
+   */
+  static BufferedImage lightenDarkPixels(BufferedImage source)
+  {
+    int width = source.getWidth();
+    int height = source.getHeight();
+    BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+    for (int y = 0; y < height; y++)
+    {
+      for (int x = 0; x < width; x++)
+      {
+        int argb = source.getRGB(x, y);
+        int alpha = argb >>> 24;
+        if (alpha > 0)
+        {
+          int r = (argb >> 16) & 0xFF;
+          int g = (argb >> 8) & 0xFF;
+          int b = argb & 0xFF;
+          int max = Math.max(r, Math.max(g, b));
+          int min = Math.min(r, Math.min(g, b));
+          double saturation = max == 0 ? 0 : (double)(max - min) / max;
+          double luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (saturation < 0.4 && luminance < 120)
+          {
+            argb = (alpha << 24) | DARK_MODE_ICON_COLOR;
+          }
+        }
+        result.setRGB(x, y, argb);
+      }
     }
     return result;
   }

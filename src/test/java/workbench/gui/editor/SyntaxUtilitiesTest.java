@@ -44,6 +44,25 @@ public class SyntaxUtilitiesTest
   }
 
   @Test
+  public void testDarkBackground()
+  {
+    assertFalse(SyntaxUtilities.isDarkBackground(null));
+    assertFalse(SyntaxUtilities.isDarkBackground(Color.WHITE));
+    assertFalse(SyntaxUtilities.isDarkBackground(new Color(246, 247, 249)));
+    assertTrue(SyntaxUtilities.isDarkBackground(Color.BLACK));
+    assertTrue(SyntaxUtilities.isDarkBackground(new Color(29, 31, 35)));
+
+    // the colors for a dark background must be readable there (clearly lighter than the background)
+    Color bg = new Color(29, 31, 35);
+    for (Color c : new Color[] { SyntaxUtilities.DARK_KEYWORD1, SyntaxUtilities.DARK_KEYWORD2, SyntaxUtilities.DARK_KEYWORD3, SyntaxUtilities.DARK_DATATYPE, SyntaxUtilities.DARK_INVALID })
+    {
+      double luminance = 0.299 * c.getRed() + 0.587 * c.getGreen() + 0.114 * c.getBlue();
+      double bgLuminance = 0.299 * bg.getRed() + 0.587 * bg.getGreen() + 0.114 * bg.getBlue();
+      assertTrue(luminance - bgLuminance > 90, "color " + c + " is too dark for a dark background");
+    }
+  }
+
+  @Test
   public void testRegionMatchStart()
   {
     String lineText = "this is a line with some text in it.";

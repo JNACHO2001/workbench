@@ -29,6 +29,12 @@ import static workbench.gui.editor.SyntaxStyle.*;
  */
 public class SyntaxUtilities
 {
+  // The default colors for a dark editor background (the default colors are too dark to be read there)
+  static final Color DARK_KEYWORD1 = new Color(0x6CB2FF);
+  static final Color DARK_KEYWORD2 = new Color(0xD58CF2);
+  static final Color DARK_KEYWORD3 = new Color(0x8FD18F);
+  static final Color DARK_DATATYPE = new Color(0xF0A07C);
+  static final Color DARK_INVALID = new Color(0xFF6B6B);
 
   public static int findMatch(Segment line, String needle, int startAt, boolean ignoreCase)
   {
@@ -120,6 +126,7 @@ public class SyntaxUtilities
       background = UIManager.getColor("TextArea.background");
     }
     Color commentColor = getDefaultCommentColor(background);
+    boolean dark = isDarkBackground(background);
 
     // Block comments
     styles[Token.COMMENT1] = getStyle(COMMENT1, commentColor, Font.ITALIC);
@@ -128,22 +135,22 @@ public class SyntaxUtilities
     styles[Token.COMMENT2] = getStyle(COMMENT2, commentColor, Font.ITALIC);
 
     // Standard SQL Keywords
-    styles[Token.KEYWORD1] = getStyle(KEYWORD1, Color.BLUE, Font.PLAIN);
+    styles[Token.KEYWORD1] = getStyle(KEYWORD1, dark ? DARK_KEYWORD1 : Color.BLUE, Font.PLAIN);
 
     // workbench commands
-    styles[Token.KEYWORD2] = getStyle(KEYWORD2, Color.MAGENTA, Font.PLAIN);
+    styles[Token.KEYWORD2] = getStyle(KEYWORD2, dark ? DARK_KEYWORD2 : Color.MAGENTA, Font.PLAIN);
 
     // functions
-    styles[Token.KEYWORD3] = getStyle(KEYWORD3, new Color(0,150,0), Font.PLAIN);
+    styles[Token.KEYWORD3] = getStyle(KEYWORD3, dark ? DARK_KEYWORD3 : new Color(0,150,0), Font.PLAIN);
 
     styles[Token.STRING_LITERAL] = getStyle(LITERAL1, Settings.getInstance().getEditorTextColor(), Font.PLAIN);
     styles[Token.QUOTED_IDENTIFIER] = getStyle(LITERAL2, null, Font.PLAIN);
 
-    styles[Token.DATATYPE] = getStyle(DATATYPE, new Color(153,0,51), Font.PLAIN);
+    styles[Token.DATATYPE] = getStyle(DATATYPE, dark ? DARK_DATATYPE : new Color(153,0,51), Font.PLAIN);
     styles[Token.OPERATOR] = getStyle(OPERATOR, Settings.getInstance().getEditorTextColor(), Font.PLAIN);
 
     // Not used
-    styles[Token.INVALID] = getStyle(INVALID, Color.RED, Font.PLAIN);
+    styles[Token.INVALID] = getStyle(INVALID, dark ? DARK_INVALID : Color.RED, Font.PLAIN);
 
     return styles;
   }
@@ -157,12 +164,18 @@ public class SyntaxUtilities
    */
   static Color getDefaultCommentColor(Color background)
   {
-    if (background != null)
-    {
-      double luminance = 0.299 * background.getRed() + 0.587 * background.getGreen() + 0.114 * background.getBlue();
-      if (luminance < 128) return Color.GRAY;
-    }
+    if (isDarkBackground(background)) return Color.GRAY;
     return new Color(96, 96, 96);
+  }
+
+  /**
+   * Checks if the given editor background is dark, so that light colors are needed to read the text.
+   */
+  static boolean isDarkBackground(Color background)
+  {
+    if (background == null) return false;
+    double luminance = 0.299 * background.getRed() + 0.587 * background.getGreen() + 0.114 * background.getBlue();
+    return luminance < 128;
   }
 
   private static SyntaxStyle getStyle(String suffix, Color defaultColor, int defaultStyle)

@@ -20,17 +20,16 @@ package workbench.gui.components;
 import java.awt.Component;
 import java.util.LinkedList;
 
-import javax.swing.JTabbedPane;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 public class TabbedPaneHistory
   implements ChangeListener
 {
-  private final JTabbedPane client;
+  private final SqlTabPanes client;
   private final LinkedList<Component> history = new LinkedList<>();
 
-  public TabbedPaneHistory(JTabbedPane pane)
+  public TabbedPaneHistory(SqlTabPanes pane)
   {
     client = pane;
     client.addChangeListener(this);

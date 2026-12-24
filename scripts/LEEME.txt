@@ -1,7 +1,7 @@
 SQL Workbench/J 1.3.0 (version modificada por JNACHO2001)
 
 COMO USARLO
-1. Necesitas Java 21 o superior instalado.
+1. Necesitas Java 25 o superior instalado.
 2. Descomprime TODO el zip en una carpeta (no lo abras desde dentro del zip).
 3. Windows: haz doble clic en sqlworkbench.cmd
    Linux / macOS: ejecuta ./sqlworkbench.sh (si hace falta: chmod +x sqlworkbench.sh)

@@ -21,8 +21,9 @@ import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 
-import javax.swing.JTabbedPane;
 import javax.swing.KeyStroke;
+
+import workbench.gui.components.SqlTabPanes;
 
 /**
  * Select the previous tab from a tabbed pane.
@@ -31,9 +32,9 @@ import javax.swing.KeyStroke;
 public class PrevTabAction
   extends WbAction
 {
-  private final JTabbedPane client;
+  private final SqlTabPanes client;
 
-  public PrevTabAction(JTabbedPane aClient)
+  public PrevTabAction(SqlTabPanes aClient)
   {
     super();
     this.client = aClient;

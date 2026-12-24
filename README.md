@@ -69,7 +69,7 @@ Escribes lo que necesitas, por ejemplo *"los clientes de Cali que compraron más
 ## Requisitos
 
 - **Sistema operativo**: Windows, Linux o macOS.
-- **Java 21 o superior** instalado en el equipo. Si no lo tienes, el zip incluye `download_jre.cmd` (Windows) y `download_jre.sh` (Linux / macOS), que descargan uno junto a la aplicación.
+- **Java 25 o superior** instalado en el equipo. Si no lo tienes, el zip incluye `download_jre.cmd` (Windows) y `download_jre.sh` (Linux / macOS), que descargan uno junto a la aplicación.
 - El **controlador JDBC** de la base de datos a la que te quieras conectar (por ejemplo, el de PostgreSQL o el de Informix). No viene incluido: se descarga o se indica desde la propia aplicación (*Archivo > Administrar drivers...*).
 - Opcional: las bibliotecas adicionales para funciones concretas (por ejemplo, exportación a Excel o JNA) se copian en la carpeta `ext`.
 
@@ -88,7 +88,7 @@ No hace falta instalar nada más ni tener permisos de administrador: el programa
 
 **Desinstalar**: borra la carpeta del programa.
 
-**Si no abre**: comprueba que descomprimiste todo el zip y que tienes Java 21 o superior (`java -version`). En Windows, abre la carpeta, escribe `cmd` en la barra de direcciones, pulsa Enter y ejecuta `sqlworkbench.cmd` desde esa ventana para ver el mensaje de error. Hasta la versión 1.2.0, el programa no abría si la carpeta tenía paréntesis en el nombre (por ejemplo `sqlworkbench (1)`); está corregido desde la 1.2.1.
+**Si no abre**: comprueba que descomprimiste todo el zip y que tienes Java 25 o superior (`java -version`). En Windows, abre la carpeta, escribe `cmd` en la barra de direcciones, pulsa Enter y ejecuta `sqlworkbench.cmd` desde esa ventana para ver el mensaje de error. Hasta la versión 1.2.0, el programa no abría si la carpeta tenía paréntesis en el nombre (por ejemplo `sqlworkbench (1)`); está corregido desde la 1.2.1.
 
 ## Novedades de la versión 1.3.0
 
@@ -125,7 +125,7 @@ También hay scripts `download_jre.*` para descargar un JRE junto a la aplicaci�
 El proyecto puede compilarse con **Maven** (`pom.xml`) o con **Ant** (`scripts/build.xml`).
 
 ```bash
-# Con Maven (Java 21 o superior). "clean" evita que queden clases viejas en el jar.
+# Con Maven (Java 25 o superior). "clean" evita que queden clases viejas en el jar.
 mvn clean package
 ```
 

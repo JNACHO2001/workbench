@@ -2258,7 +2258,19 @@ public class Settings
 
   public Color getEditorCurrentStmtColor()
   {
-    return getColor(PROPERTY_EDITOR_CURRENT_STMT_COLOR, Color.GREEN);
+    // bright green is too strong on a dark background
+    return getColor(PROPERTY_EDITOR_CURRENT_STMT_COLOR, isDarkEditorBackground() ? new Color(46, 125, 50) : Color.GREEN);
+  }
+
+  /**
+   * Checks if the background of the editor (either the configured one or the one of the Look &amp; Feel) is dark.
+   */
+  private boolean isDarkEditorBackground()
+  {
+    Color bg = getEditorBackgroundColor();
+    if (bg == null) bg = UIManager.getColor("TextArea.background");
+    if (bg == null) return false;
+    return (0.299 * bg.getRed() + 0.587 * bg.getGreen() + 0.114 * bg.getBlue()) < 128;
   }
 
   public void setEditorErrorColor(Color c)
@@ -2268,7 +2280,7 @@ public class Settings
 
   public Color getEditorErrorColor()
   {
-    return getColor(PROPERTY_EDITOR_ERROR_STMT_COLOR, Color.RED);
+    return getColor(PROPERTY_EDITOR_ERROR_STMT_COLOR, isDarkEditorBackground() ? new Color(183, 28, 28) : Color.RED);
   }
 
   public Color getEditorCurrentLineColor()

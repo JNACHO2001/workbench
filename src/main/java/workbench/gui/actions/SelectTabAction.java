@@ -19,9 +19,9 @@ package workbench.gui.actions;
 
 import java.awt.event.ActionEvent;
 
-import javax.swing.JTabbedPane;
 import javax.swing.KeyStroke;
 
+import workbench.gui.components.SqlTabPanes;
 import workbench.log.CallerInfo;
 import workbench.log.LogMgr;
 import workbench.resource.PlatformShortcuts;
@@ -31,10 +31,10 @@ import workbench.resource.ShortcutManager;
 public class SelectTabAction
   extends WbAction
 {
-  private final JTabbedPane client;
+  private final SqlTabPanes client;
   private int index;
 
-  public SelectTabAction(JTabbedPane aPane, int anIndex)
+  public SelectTabAction(SqlTabPanes aPane, int anIndex)
   {
     super();
     this.client = aPane;
