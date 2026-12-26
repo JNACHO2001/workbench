@@ -1000,6 +1000,12 @@ public class SqlCommand
     ConnectionProfile prof = getModificationTarget(con, sql);
     if (prof == null) return false;
 
+    // DROP, TRUNCATE and ALTER: only if the profile asks for it, so that a normal INSERT is not confirmed
+    if (prof.getConfirmDestructive() && StatementImpact.isDestructive(con, sql))
+    {
+      return true;
+    }
+
     if (prof.getPreventDMLWithoutWhere())
     {
       return SqlUtil.isUnRestrictedDML(sql, con);

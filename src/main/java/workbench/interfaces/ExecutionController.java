@@ -17,6 +17,8 @@
  */
 package workbench.interfaces;
 
+import java.util.function.Supplier;
+
 import workbench.resource.ResourceMgr;
 
 public interface ExecutionController
@@ -28,6 +30,22 @@ public interface ExecutionController
    * @return true if the user chose to continue
    */
   boolean confirmStatementExecution(String command);
+
+  /**
+   * Confirm the execution of passed SQL command and tell the user what it is going to do.
+   * <br/>
+   * The default implementation ignores the information, so that existing implementations keep working.
+   *
+   * @param command  the statement
+   * @param impact   creates the text that tells what the statement will do (e.g. how many rows are deleted).
+   *                 This may take a moment (it can run a query), so it should only be called if the user is
+   *                 really asked. It may return null.
+   * @return true if the user chose to continue
+   */
+  default boolean confirmStatementExecution(String command, Supplier<String> impact)
+  {
+    return confirmStatementExecution(command);
+  }
 
   /**
    * Confirm the execution of the statements with a user visible prompt.

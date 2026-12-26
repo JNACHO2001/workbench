@@ -79,6 +79,7 @@ public class IniProfileStorage
   private static final String PROP_PROMPTUSERNAME = ".prompt.username";
   private static final String PROP_CONFIRM_UPDATES = ".confirm.updates";
   private static final String PROP_PREVENT_NO_WHERE = ".prevent.no.where.clause";
+  private static final String PROP_CONFIRM_DESTRUCTIVE = ".confirm.destructive";
   private static final String PROP_READONLY = ".readonly";
   private static final String PROP_DETECTOPENTRANSACTION = ".detect.open.transaction";
   private static final String PROP_ORACLESYSDBA = ".oracle.sysdba";
@@ -192,6 +193,7 @@ public class IniProfileStorage
     boolean detectOpen = props.getBoolProperty(PROP_PREFIX + key + PROP_DETECTOPENTRANSACTION, def.getDetectOpenTransaction());
     boolean readonly = props.getBoolProperty(PROP_PREFIX + key + PROP_READONLY, def.isReadOnly());
     boolean preventNoWhere = props.getBoolProperty(PROP_PREFIX + key + PROP_PREVENT_NO_WHERE, def.getPreventDMLWithoutWhere());
+    boolean confirmDestructive = props.getBoolProperty(PROP_PREFIX + key + PROP_CONFIRM_DESTRUCTIVE, def.getConfirmDestructive());
     boolean confirmUpdates = props.getBoolProperty(PROP_PREFIX + key + PROP_CONFIRM_UPDATES, def.getConfirmUpdates());
     boolean promptUsername = props.getBoolProperty(PROP_PREFIX + key + PROP_PROMPTUSERNAME, def.getPromptForUsername());
     boolean emptyStringIsNull = props.getBoolProperty(PROP_PREFIX + key + PROP_EMPTY_STRING_IS_NULL, def.getEmptyStringIsNull());
@@ -286,6 +288,7 @@ public class IniProfileStorage
     profile.setTrimCharData(trimCharData);
     profile.setDetectOpenTransaction(detectOpen);
     profile.setPreventDMLWithoutWhere(preventNoWhere);
+    profile.setConfirmDestructive(confirmDestructive);
     profile.setConfirmUpdates(confirmUpdates);
     profile.setPromptForUsername(promptUsername);
     profile.setEmptyStringIsNull(emptyStringIsNull);
@@ -390,6 +393,7 @@ public class IniProfileStorage
     setNonDefaultProperty(props, PROP_PREFIX + key + PROP_DETECTOPENTRANSACTION, profile.getDetectOpenTransaction(), def.getDetectOpenTransaction());
     setNonDefaultProperty(props, PROP_PREFIX + key + PROP_READONLY, profile.isReadOnly(), def.isReadOnly());
     setNonDefaultProperty(props, PROP_PREFIX + key + PROP_PREVENT_NO_WHERE, profile.getPreventDMLWithoutWhere(), def.getPreventDMLWithoutWhere());
+    setNonDefaultProperty(props, PROP_PREFIX + key + PROP_CONFIRM_DESTRUCTIVE, profile.getConfirmDestructive(), def.getConfirmDestructive());
     setNonDefaultProperty(props, PROP_PREFIX + key + PROP_CONFIRM_UPDATES, profile.getConfirmUpdates(), def.getConfirmUpdates());
     setNonDefaultProperty(props, PROP_PREFIX + key + PROP_PROMPTUSERNAME, profile.getPromptForUsername(), def.getPromptForUsername());
     setNonDefaultProperty(props, PROP_PREFIX + key + PROP_EMPTY_STRING_IS_NULL, profile.getEmptyStringIsNull(), def.getEmptyStringIsNull());

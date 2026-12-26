@@ -20,6 +20,7 @@ Este es el repositorio Git público del proyecto.
 - **Copia de datos entre bases** (`WbCopy`) y comparación de datos y esquemas (`WbDataDiff`, `WbSchemaDiff`), incluida la generación de scripts de migración para Liquibase, PostgreSQL, Oracle, SQL Server y Derby.
 - **Informes de esquema** (`WbSchemaReport`) y búsqueda de texto en datos y código fuente de objetos (`WbGrepData`, `WbGrepSource`).
 - **Asistente de IA** que escribe el SQL por ti a partir de lo que pides (Claude, ChatGPT, Gemini o DeepSeek, con tu propia clave). El SQL queda en el editor para que lo revises y nunca se ejecuta solo.
+- **Protecciones por perfil** para bases de producción: solo lectura, confirmar actualizaciones, confirmar `UPDATE`/`DELETE` sin `WHERE` y confirmar `DROP`/`TRUNCATE`/`ALTER`. La confirmación de un `UPDATE` o `DELETE` sencillo muestra cuántas filas va a modificar (con un `SELECT COUNT(*)` previo; se puede desactivar con la propiedad `workbench.sql.confirm.countrows=false`).
 - **Lenguaje de scripting propio** con comandos `Wb*` (variables, ejecución de scripts, condiciones, etc.), útil para automatizar tareas por lotes.
 - **Modo consola** para trabajar sin entorno gráfico.
 - Apariencia moderna con [FlatLaf](https://www.formdev.com/flatlaf/).
