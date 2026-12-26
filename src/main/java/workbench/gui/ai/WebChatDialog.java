@@ -82,7 +82,14 @@ public class WebChatDialog
     JPanel content = new JPanel(new BorderLayout(0, 8));
     content.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
 
-    JTextArea steps = new JTextArea(ResourceMgr.getFormattedString("MsgAiWebChatSteps", request.chatUrl()));
+    String stepInfo = "";
+    if (request.steps() > 1)
+    {
+      // a large schema needs two requests: say what the chat has to answer in this one, so that the user does not
+      // ask the final question in the chat when only the names of the tables are wanted
+      stepInfo = ResourceMgr.getString(request.step() == 1 ? "MsgAiWebChatStep1" : "MsgAiWebChatStep2") + "\n\n";
+    }
+    JTextArea steps = new JTextArea(stepInfo + ResourceMgr.getFormattedString("MsgAiWebChatSteps", request.chatUrl()));
     steps.setEditable(false);
     steps.setLineWrap(true);
     steps.setWrapStyleWord(true);
@@ -237,7 +244,7 @@ public class WebChatDialog
   {
     try
     {
-      java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(request.prompt().toChatText()), null);
+      java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(request.toChatText()), null);
       setStatus(ResourceMgr.getString("MsgAiWebChatCopied"));
     }
     catch (Exception ex)
@@ -280,7 +287,7 @@ public class WebChatDialog
   {
     String text = clipboardText();
     if (StringUtil.isBlank(text)) return;
-    if (automatic && (text.equals(request.prompt().toChatText()) || text.length() > MAX_ANSWER_LENGTH)) return;
+    if (automatic && (text.equals(request.toChatText()) || text.length() > MAX_ANSWER_LENGTH)) return;
 
     answerArea.setText(text.length() > MAX_ANSWER_LENGTH ? text.substring(0, MAX_ANSWER_LENGTH) : text);
     answerArea.setCaretPosition(0);

@@ -123,4 +123,36 @@ public class WebChatProviderTest
     assertTrue(text.endsWith("user question"));
     assertEquals(PROMPT.toPreviewText(), text);
   }
+
+  @Test
+  public void testChatTextSaysWhatToAnswer()
+  {
+    // a single request: the answer is the SQL
+    String single = WebChatProvider.buildChatText(PROMPT, 0, 0);
+    assertTrue(single.contains(PROMPT.toChatText()), "the complete text of the request is part of it");
+    assertTrue(single.contains("```sql"));
+    assertFalse(single.contains("step 1 of 2"));
+    assertTrue(single.trim().endsWith("No text outside the code block."), "the reminder is the last thing the chat reads");
+
+    // the first request of a large schema only asks for the names of the tables
+    String step1 = WebChatProvider.buildChatText(PROMPT, 1, 2);
+    assertTrue(step1.contains(PROMPT.toChatText()));
+    assertTrue(step1.contains("step 1 of 2"));
+    assertTrue(step1.contains("Do NOT answer the final question yet"));
+    assertTrue(step1.contains("names of the tables"));
+    assertFalse(step1.contains("```sql"), "the chat must not be asked for SQL in the first step");
+
+    // the second one asks for the SQL
+    String step2 = WebChatProvider.buildChatText(PROMPT, 2, 2);
+    assertTrue(step2.contains(PROMPT.toChatText()));
+    assertTrue(step2.contains("step 2 of 2"));
+    assertTrue(step2.contains("```sql"));
+  }
+
+  @Test
+  public void testRequestCreatesTheChatText()
+  {
+    WebChatProvider.Request request = new WebChatProvider.Request(PROMPT, "https://chat.example/", 1, 2);
+    assertEquals(WebChatProvider.buildChatText(PROMPT, 1, 2), request.toChatText());
+  }
 }

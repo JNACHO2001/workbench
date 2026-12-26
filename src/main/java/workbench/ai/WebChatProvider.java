@@ -41,7 +41,16 @@ public class WebChatProvider
    * @param step     the number of this request, 0 if there is only one
    * @param steps    the number of requests that are needed for the question (a large schema needs two)
    */
-  public record Request(AiPrompt prompt, String chatUrl, int step, int steps) {}
+  public record Request(AiPrompt prompt, String chatUrl, int step, int steps)
+  {
+    /**
+     * The text that is copied to the clipboard and pasted into the chat.
+     */
+    public String toChatText()
+    {
+      return buildChatText(prompt, step, steps);
+    }
+  }
 
   /**
    * Shows the text to the user and returns the answer that the user pasted.
@@ -56,6 +65,46 @@ public class WebChatProvider
      */
     String ask(Request request)
       throws AiException;
+  }
+
+  /**
+   * Creates the text that is pasted into the chat.
+   * <br/>
+   * A chat has no idea what the text is for, and often treats a long text as an attached file. So the text
+   * starts and ends with a short note that says in which step the request is and what the answer has to look like.
+   * Without this, a chat answers the question of the first step (which only asks for the names of the tables)
+   * as if it were the final one.
+   *
+   * @param prompt  the text of the request
+   * @param step    the number of this request, 0 if there is only one
+   * @param steps   the number of requests (2 for a large schema)
+   */
+  static String buildChatText(AiPrompt prompt, int step, int steps)
+  {
+    String intro;
+    String reminder;
+    if (steps > 1 && step == 1)
+    {
+      intro = "[SQL Workbench/J - step 1 of 2] This is step 1 of 2 of an automated request from a SQL tool. " +
+              "Do NOT answer the final question yet. Only do the task that is described below: choose the tables " +
+              "that are needed and reply with their names. The tool will send you step 2 afterwards.";
+      reminder = "REMINDER (step 1 of 2): reply now ONLY with the names of the tables, one per line, " +
+                 "or with the single word NONE. No explanations, no SQL.";
+    }
+    else if (steps > 1)
+    {
+      intro = "[SQL Workbench/J - step 2 of 2] This is step 2 of 2 of the request. The tables below were chosen in step 1. " +
+              "Now write the SQL for the request that is at the end of this text.";
+      reminder = "REMINDER (step 2 of 2): reply now ONLY with the SQL, inside one ```sql code block. " +
+                 "No text outside the code block.";
+    }
+    else
+    {
+      intro = "[SQL Workbench/J] This text is a request from a SQL tool. Follow the instructions below exactly " +
+              "and reply only in the format they ask for.";
+      reminder = "REMINDER: reply now ONLY with the SQL, inside one ```sql code block. No text outside the code block.";
+    }
+    return intro + "\n\n" + prompt.toChatText() + "\n\n----------------------------------------\n\n" + reminder + "\n";
   }
 
   private final String chatUrl;
