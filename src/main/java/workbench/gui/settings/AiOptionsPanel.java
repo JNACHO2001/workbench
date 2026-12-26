@@ -72,6 +72,15 @@ public class AiOptionsPanel
   private static final Color OK_COLOR = new Color(0x15, 0x80, 0x3d);
   private static final Color ERROR_COLOR = new Color(0xdc, 0x26, 0x26);
 
+  // the chats that can be chosen in the list (any other address can be typed)
+  private static final String[] CHAT_ADDRESSES =
+  {
+    "https://claude.ai/new",
+    "https://chatgpt.com/",
+    "https://gemini.google.com/app",
+    "https://chat.deepseek.com/"
+  };
+
   private final JComboBox<AiService> defaultService = new JComboBox<>(AiService.values());
   private final JCheckBox preload = new JCheckBox(ResourceMgr.getString("LblAiPreload"));
   private final List<ServiceRow> rows = new ArrayList<>();
@@ -233,6 +242,7 @@ public class AiOptionsPanel
     private final AiService service;
     private final JPanel panel = new JPanel(new GridBagLayout());
     private final JPasswordField keyField = new JPasswordField(36);
+    private final JComboBox<String> addressBox = new JComboBox<>(CHAT_ADDRESSES);
     private final JComboBox<String> modelBox = new JComboBox<>();
     private final JButton loadButton = new JButton(ResourceMgr.getString("LblAiLoadModels"));
     private final JButton testButton = new JButton(ResourceMgr.getString("LblAiTestConnection"));
@@ -243,6 +253,12 @@ public class AiOptionsPanel
     {
       this.service = service;
       panel.setBorder(BorderFactory.createTitledBorder(service.getDisplayName()));
+      if (!service.isApi())
+      {
+        buildChatRow();
+        return;
+      }
+
       modelBox.setEditable(true);
       status.setLineWrap(true);
       status.setWrapStyleWord(true);
@@ -295,8 +311,46 @@ public class AiOptionsPanel
       testButton.addActionListener(e -> testConnection());
     }
 
+    /**
+     * The chat in the browser has no key and no model, only the address of the chat that is opened.
+     */
+    private void buildChatRow()
+    {
+      addressBox.setEditable(true);
+      addressBox.setToolTipText(ResourceMgr.getDescription("LblAiWebChatAddress"));
+
+      JTextArea info = new WrappingText(ResourceMgr.getString("MsgAiWebChatOptionsInfo"));
+      info.setBorder(BorderFactory.createEmptyBorder(0, 0, 4, 0));
+
+      GridBagConstraints c = new GridBagConstraints();
+      c.insets = new Insets(3, 6, 3, 6);
+      c.anchor = GridBagConstraints.WEST;
+
+      c.gridx = 0;
+      c.gridy = 0;
+      c.gridwidth = 2;
+      c.weightx = 1.0;
+      c.fill = GridBagConstraints.HORIZONTAL;
+      panel.add(info, c);
+
+      c.gridy = 1;
+      c.gridwidth = 1;
+      c.weightx = 0;
+      c.fill = GridBagConstraints.NONE;
+      panel.add(new JLabel(ResourceMgr.getString("LblAiWebChatAddress")), c);
+      c.gridx = 1;
+      c.weightx = 1.0;
+      c.fill = GridBagConstraints.HORIZONTAL;
+      panel.add(addressBox, c);
+    }
+
     void restore()
     {
+      if (!service.isApi())
+      {
+        addressBox.setSelectedItem(AiSettings.getBaseUrl(service));
+        return;
+      }
       keyField.setText(AiSettings.getKey(service));
       modelBox.setModel(new DefaultComboBoxModel<>(new String[] { AiSettings.getModel(service) }));
       modelBox.setSelectedItem(AiSettings.getModel(service));
@@ -304,6 +358,12 @@ public class AiOptionsPanel
 
     void save()
     {
+      if (!service.isApi())
+      {
+        Object address = addressBox.getEditor().getItem();
+        AiSettings.setBaseUrl(service, address == null ? "" : address.toString());
+        return;
+      }
       AiSettings.setKey(service, new String(keyField.getPassword()));
       AiSettings.setModel(service, getModelName());
     }

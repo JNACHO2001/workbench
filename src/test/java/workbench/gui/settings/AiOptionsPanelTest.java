@@ -68,4 +68,26 @@ public class AiOptionsPanelTest
     assertFalse(AiSettings.hasKey(AiService.ANTHROPIC));
     assertEquals(AiService.ANTHROPIC.getDefaultModel(), AiSettings.getModel(AiService.ANTHROPIC));
   }
+
+  @Test
+  public void testChatAddressIsKept()
+  {
+    AiSettings.setBaseUrl(AiService.WEB_CHAT, "https://chatgpt.com/");
+    try
+    {
+      AiOptionsPanel panel = new AiOptionsPanel();
+      panel.restoreSettings();
+      panel.saveSettings();
+      panel.dispose();
+      assertEquals("https://chatgpt.com/", AiSettings.getBaseUrl(AiService.WEB_CHAT));
+      // there is no key and no model for the chat in the browser
+      assertTrue(AiSettings.hasKey(AiService.WEB_CHAT));
+      assertEquals("", Settings.getInstance().getProperty("workbench.ai.webchat.key", ""));
+      assertEquals("", Settings.getInstance().getProperty("workbench.ai.webchat.model", ""));
+    }
+    finally
+    {
+      AiSettings.setBaseUrl(AiService.WEB_CHAT, "");
+    }
+  }
 }

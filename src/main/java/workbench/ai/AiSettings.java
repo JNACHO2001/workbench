@@ -95,6 +95,7 @@ public class AiSettings
 
   public static boolean hasKey(AiService service)
   {
+    if (!service.requiresKey()) return true;
     return !Settings.getInstance().getProperty(property(service, "key"), "").isEmpty();
   }
 
@@ -130,15 +131,31 @@ public class AiSettings
   }
 
   /**
-   * Checks if at least one service has a key. Without a key the assistant can not be used.
+   * Saves the address of the service. A blank value (or the standard address) removes the stored address.
+   */
+  public static void setBaseUrl(AiService service, String url)
+  {
+    if (StringUtil.isBlank(url) || url.trim().equals(service.getDefaultBaseUrl()))
+    {
+      Settings.getInstance().removeProperty(property(service, "url"));
+    }
+    else
+    {
+      Settings.getInstance().setProperty(property(service, "url"), url.trim());
+    }
+  }
+
+  /**
+   * Checks if the assistant can be used without the user doing anything else: at least one service has a key,
+   * or the chat in the browser (which needs no key) is the service the user chose as the default.
    */
   public static boolean hasAnyKey()
   {
     for (AiService service : AiService.values())
     {
-      if (hasKey(service)) return true;
+      if (service.requiresKey() && hasKey(service)) return true;
     }
-    return false;
+    return !getDefaultService().requiresKey();
   }
 
   /**
