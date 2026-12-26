@@ -48,6 +48,8 @@ public class AiProviders
     {
       case ANTHROPIC:
         return new AnthropicProvider(apiKey, model, baseUrl, transport, timeout);
+      case WEB:
+        return new WebChatProvider(baseUrl == null || baseUrl.isBlank() ? service.getDefaultBaseUrl() : baseUrl.trim());
       case GEMINI:
         return new GeminiProvider(apiKey, model, baseUrl, transport, timeout);
       default:

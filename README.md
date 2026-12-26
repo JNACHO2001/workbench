@@ -19,7 +19,7 @@ Este es el repositorio Git público del proyecto.
 - **Exportación e importación** de datos en varios formatos (texto/CSV, XML, HTML, JSON, Excel y OpenDocument, SQL `INSERT`, DbUnit), con transformación mediante plantillas XSLT.
 - **Copia de datos entre bases** (`WbCopy`) y comparación de datos y esquemas (`WbDataDiff`, `WbSchemaDiff`), incluida la generación de scripts de migración para Liquibase, PostgreSQL, Oracle, SQL Server y Derby.
 - **Informes de esquema** (`WbSchemaReport`) y búsqueda de texto en datos y código fuente de objetos (`WbGrepData`, `WbGrepSource`).
-- **Asistente de IA** que escribe el SQL por ti a partir de lo que pides (Claude, ChatGPT, Gemini o DeepSeek, con tu propia clave). El SQL queda en el editor para que lo revises y nunca se ejecuta solo.
+- **Asistente de IA** que escribe el SQL por ti a partir de lo que pides (Claude, ChatGPT, Gemini o DeepSeek, con tu propia clave, o sin clave pegando en un chat del navegador). El SQL queda en el editor para que lo revises y nunca se ejecuta solo.
 - **Lenguaje de scripting propio** con comandos `Wb*` (variables, ejecución de scripts, condiciones, etc.), útil para automatizar tareas por lotes.
 - **Modo consola** para trabajar sin entorno gráfico.
 - Apariencia moderna con [FlatLaf](https://www.formdev.com/flatlaf/).
@@ -43,7 +43,7 @@ Diagrama entidad-relación de las tablas de un esquema. Al pasar el cursor sobre
 
 Escribes lo que necesitas, por ejemplo *"los clientes de Cali que compraron más de 3 veces este año"*, y una IA escribe la consulta en el editor. **El asistente nunca ejecuta nada:** tú lees el SQL, lo corriges si hace falta y lo ejecutas como siempre.
 
-**Servicios:** Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google) y DeepSeek. Necesitas tu propia clave de API de cada servicio que quieras usar; el servicio puede cobrar por el uso.
+**Servicios:** Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google) y DeepSeek. Necesitas tu propia clave de API de cada servicio que quieras usar; el servicio puede cobrar por el uso. También puedes usar un chat del navegador sin clave (ver más abajo).
 
 **Configurarlo (una sola vez):**
 
@@ -57,11 +57,14 @@ Escribes lo que necesitas, por ejemplo *"los clientes de Cali que compraron más
 2. Escribe lo que necesitas y pulsa *Generar* (`Ctrl+Enter`). Puedes cambiar de servicio en cada consulta.
 3. El SQL aparece en el editor, debajo del cursor, con un comentario que dice qué pediste y qué IA lo escribió. Si tenías SQL seleccionado y la casilla está marcada, ese SQL es el punto de partida (por ejemplo *"agrégale el total por mes"*) y se reemplaza por el nuevo.
 
+**Sin clave de API (chat en el navegador):** si no quieres usar una clave, elige el servicio *Chat en el navegador (sin API)* (en *Opciones > Asistente de IA* puedes escoger el chat que se abre: Claude, ChatGPT, Gemini, DeepSeek u otro). Al pulsar *Generar*, el programa copia el mensaje (la estructura del esquema y tu pedido) al portapapeles y abre el chat. Tú pegas el mensaje en el chat (`Ctrl+V`) y lo envías; cuando la IA responde, copias su respuesta y vuelves al programa: la respuesta se toma sola del portapapeles (o la pegas en la ventana) y pulsas *Usar la respuesta*. El SQL queda en el editor igual que con los demás servicios. El programa no envía nada al chat por sí mismo y no usa tu sesión del navegador: lo que sale del equipo lo decides tú al pegarlo. En esquemas muy grandes (más de 120 tablas) hay dos pasos, y se pega dos veces; con *Elegir tablas...* se evita el primero.
+
 **Cómo trabaja por dentro:** primero lee la estructura del esquema (tablas, columnas con su tipo, llaves primarias y foráneas y vistas); después detecta el motor (PostgreSQL, Informix, Oracle, SQL Server, MySQL, H2...) y su versión para pedir el SQL en el dialecto correcto; y al final envía todo junto con tu pedido. Si el esquema es muy grande (más de 120 tablas y vistas), lo hace en dos pasos: primero le envía a la IA los nombres de todas las tablas con los nombres de sus primeras columnas (nunca datos) y ella dice cuáles hacen falta (sirve aunque los nombres sean abreviaturas, como `mst01` para pacientes), y después envía todas las columnas de esas tablas junto con tu pedido. Con *Elegir tablas...* puedes indicar tú cuáles mirar y se salta el primer paso. La estructura se lee **en segundo plano al conectar** (si ya hay una clave configurada) y se guarda mientras la conexión siga abierta, así el asistente no tiene que esperar (*Releer esquema* la actualiza; se puede desactivar en *Opciones > Asistente de IA*). Para esto usa **una conexión propia**: la conexión donde ejecutas tus consultas nunca se usa ni se bloquea, y si algo tarda demasiado el asistente cierra solo su conexión.
 
 **Privacidad y seguridad:**
 
 - Al servicio solo se le envía la **estructura** (nombres de tablas y columnas, tipos y relaciones), **nunca los datos de las filas**. El botón *Ver qué se va a enviar* muestra el texto exacto antes de enviarlo.
+- Con el chat del navegador, lo que sale del equipo es el mensaje que tú pegas en el chat: puedes leerlo y cambiarlo antes de enviarlo. Tu pedido y la estructura quedan sujetos a las condiciones del chat que uses; el programa nunca ve ni guarda tu sesión del navegador.
 - La clave **no va en el código ni en el repositorio**. Se guarda solo en la carpeta de configuración de tu equipo, con la misma protección que las contraseñas de los perfiles de conexión (con contraseña maestra queda cifrada; sin ella solo queda ofuscada). No se escribe en el registro.
 - Si la sentencia generada modifica datos o la estructura (`UPDATE`, `DELETE`, `DROP`, `ALTER`...), el comentario del editor y un aviso lo dicen claramente.
 - Si la IA no puede hacer lo pedido, te explica por qué en la ventana y no toca el editor.
