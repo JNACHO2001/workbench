@@ -600,7 +600,9 @@ public class StatementRunner
 
     if (controller != null && currentCommand.needConfirmation(currentConnection, realSql))
     {
-      boolean doExecute = this.controller.confirmStatementExecution(realSql);
+      final String confirmSql = realSql;
+      final WbConnection confirmConnection = currentConnection;
+      boolean doExecute = this.controller.confirmStatementExecution(confirmSql, () -> StatementImpact.describe(confirmConnection, confirmSql));
       if (!doExecute)
       {
         result = new StatementRunnerResult();

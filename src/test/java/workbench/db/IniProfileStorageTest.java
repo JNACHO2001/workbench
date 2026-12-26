@@ -79,4 +79,40 @@ public class IniProfileStorageTest
     assertEquals("zaphod", profiles.get(0).getUsername());
   }
 
+
+  @Test
+  public void testConfirmDestructive()
+    throws Exception
+  {
+    WbFile f = new WbFile(testUtil.getBaseDir(), "destructive-profiles.properties");
+
+    ConnectionProfile protectedProfile = new ConnectionProfile();
+    protectedProfile.setName("production");
+    protectedProfile.setUrl("jdbc:h2:mem:prod");
+    protectedProfile.setDriverclass("org.h2.Driver");
+    protectedProfile.setConfirmDestructive(true);
+
+    ConnectionProfile normal = new ConnectionProfile();
+    normal.setName("development");
+    normal.setUrl("jdbc:h2:mem:dev");
+    normal.setDriverclass("org.h2.Driver");
+
+    assertTrue(protectedProfile.isChanged());
+    assertTrue(protectedProfile.getConfirmDestructive());
+    assertFalse(normal.getConfirmDestructive(), "off by default");
+
+    // a copy keeps the setting
+    assertTrue(protectedProfile.createCopy().getConfirmDestructive());
+    assertFalse(normal.createCopy().getConfirmDestructive());
+
+    IniProfileStorage storage = new IniProfileStorage();
+    storage.saveProfiles(List.of(protectedProfile, normal), f);
+
+    List<ConnectionProfile> loaded = new IniProfileStorage().readProfiles(f);
+    assertEquals(2, loaded.size());
+    for (ConnectionProfile p : loaded)
+    {
+      assertEquals("production".equals(p.getName()), p.getConfirmDestructive(), p.getName());
+    }
+  }
 }
