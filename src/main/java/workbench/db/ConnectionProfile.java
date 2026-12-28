@@ -94,6 +94,7 @@ public class ConnectionProfile
 
   private boolean readOnly;
   private boolean preventNoWhere;
+  private boolean confirmDestructive;
   private boolean confirmUpdates;
   private boolean promptForUsername;
 
@@ -466,6 +467,21 @@ public class ConnectionProfile
   public boolean getPreventDMLWithoutWhere()
   {
     return preventNoWhere;
+  }
+
+  /**
+   * If true, statements that remove or change the structure of the database (DROP, TRUNCATE, ALTER)
+   * must be confirmed by the user before they are run.
+   */
+  public void setConfirmDestructive(boolean flag)
+  {
+    if (confirmDestructive != flag) changed = true;
+    confirmDestructive = flag;
+  }
+
+  public boolean getConfirmDestructive()
+  {
+    return confirmDestructive;
   }
 
   public boolean getTrimCharData()
@@ -1215,6 +1231,7 @@ public class ConnectionProfile
     result.setSchemaFilter(this.schemaFilter == null ? null : schemaFilter.createCopy());
     result.setDetectOpenTransaction(this.detectOpenTransaction);
     result.setPreventDMLWithoutWhere(this.preventNoWhere);
+    result.setConfirmDestructive(this.confirmDestructive);
     result.setPromptForUsername(this.promptForUsername);
     result.setStoreCacheLocally(this.storeCacheLocally);
     result.setMacroFilename(this.macroFileName);

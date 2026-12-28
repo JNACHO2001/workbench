@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 import javax.swing.Action;
@@ -2876,6 +2877,15 @@ public class SqlPanel
     return result == JOptionPane.YES_OPTION;
   }
 
+  /**
+   * Escapes the characters that would be taken as HTML. Quotes are not changed: the HTML renderer of Swing
+   * does not know all the entities that can be used for them.
+   */
+  static String escapeMarkup(String text)
+  {
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+  }
+
   /** Used for storing the result of the confirmExecution() callback */
   private boolean executeAllStatements = true;
   private boolean cancelAll = false;
@@ -2883,16 +2893,43 @@ public class SqlPanel
   @Override
   public boolean confirmStatementExecution(String command)
   {
+    return confirmStatementExecution(command, null);
+  }
+
+  /**
+   * Asks the user to confirm the statement and shows what it is going to do (e.g. how many rows are deleted).
+   * <br/>
+   * The text is only created (this can run a query) if the user is really asked.
+   */
+  @Override
+  public boolean confirmStatementExecution(String command, Supplier<String> impact)
+  {
     if (executeAllStatements) return true;
     boolean result = false;
     iconHandler.showBusyIcon(false);
     try
     {
-      String cmd = StringUtil.getMaxSubstring(command, 80).trim();
+      String cmd = escapeMarkup(StringUtil.getMaxSubstring(command, 80).trim());
       cmd = cmd.replaceAll(StringUtil.REGEX_CRLF, "<br>");
+
+      // what the statement is going to do, e.g. how many rows it deletes (this may run a query)
+      String warning = null;
+      if (impact != null)
+      {
+        try
+        {
+          warning = impact.get();
+        }
+        catch (Exception ex)
+        {
+          LogMgr.logDebug(new CallerInfo(){}, "Could not find out what the statement is going to do", ex);
+        }
+      }
+
       String msg =
         "<html>" + ResourceMgr.getString("MsgConfirmExecution") +
           "<br><br><tt style='white-space: normal;word-wrap: break-all;'>" +  cmd + "</tt>" +
+          (StringUtil.isBlank(warning) ? "" : "<br><br><b>" + escapeMarkup(warning) + "</b>") +
         "</html>";
       int choice = WbSwingUtilities.getYesNoExecuteAll(this, msg);
       switch (choice)
