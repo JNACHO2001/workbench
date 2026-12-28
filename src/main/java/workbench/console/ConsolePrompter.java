@@ -18,6 +18,7 @@
 package workbench.console;
 
 import java.sql.SQLException;
+import java.util.function.Supplier;
 
 import workbench.interfaces.ExecutionController;
 import workbench.interfaces.ParameterPrompter;
@@ -132,6 +133,12 @@ public class ConsolePrompter
   @Override
   public boolean confirmStatementExecution(String command)
   {
+    return confirmStatementExecution(command, null);
+  }
+
+  @Override
+  public boolean confirmStatementExecution(String command, Supplier<String> impact)
+  {
     if (executeAll) return true;
 
     String verb = SqlParsingUtil.getInstance(null).getSqlVerb(command);
@@ -141,6 +148,8 @@ public class ConsolePrompter
     String yesNo = yes + "/" + ResourceMgr.getString("MsgConfirmNo") + "/" + all;
 
     String msg = ResourceMgr.getFormattedString("MsgConfirmConsoleExec", verb, yesNo);
+    String warning = impact == null ? null : impact.get();
+    if (StringUtil.isNotBlank(warning)) msg = warning + "\n" + msg;
     String choice = getInput(msg + " ");
 
     if (all.equalsIgnoreCase(choice))

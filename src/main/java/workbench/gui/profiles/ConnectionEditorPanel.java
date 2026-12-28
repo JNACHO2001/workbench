@@ -155,6 +155,7 @@ public class ConnectionEditorPanel
     policy.addComponent(readOnly);
     policy.addComponent(cbSeparateConnections);
     policy.addComponent(preventNoWhere);
+    policy.addComponent(confirmDestructive);
     policy.addComponent(cbIgnoreDropErrors);
     policy.addComponent(includeNull);
     policy.addComponent(emptyStringIsNull);
@@ -370,6 +371,7 @@ public class ConnectionEditorPanel
     hideWarnings = new BooleanPropertyEditor();
     checkOpenTrans = new BooleanPropertyEditor();
     preventNoWhere = new BooleanPropertyEditor();
+    confirmDestructive = new BooleanPropertyEditor();
     cbxPromptUsername = new BooleanPropertyEditor();
     jCheckBox1 = new BooleanPropertyEditor();
     showPassword = new javax.swing.JButton();
@@ -1042,6 +1044,17 @@ public class ConnectionEditorPanel
     gridBagConstraints.insets = new java.awt.Insets(0, 8, 6, 0);
     wbOptionsPanel.add(preventNoWhere, gridBagConstraints);
 
+    confirmDestructive.setText(ResourceMgr.getString("LblConnConfirmDestructive")); // NOI18N
+    confirmDestructive.setToolTipText(ResourceMgr.getString("d_LblConnConfirmDestructive")); // NOI18N
+    confirmDestructive.setBorder(null);
+    confirmDestructive.setName("confirmDestructive"); // NOI18N
+    gridBagConstraints = new java.awt.GridBagConstraints();
+    gridBagConstraints.gridx = 1;
+    gridBagConstraints.gridy = 5;
+    gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+    gridBagConstraints.insets = new java.awt.Insets(0, 8, 6, 0);
+    wbOptionsPanel.add(confirmDestructive, gridBagConstraints);
+
     cbxPromptUsername.setText(ResourceMgr.getString("LblPrompUsername")); // NOI18N
     cbxPromptUsername.setToolTipText(ResourceMgr.getString("d_LblPrompUsername")); // NOI18N
     cbxPromptUsername.setBorder(null);
@@ -1329,6 +1342,7 @@ public class ConnectionEditorPanel
   protected javax.swing.JLabel macroFileLabel;
   protected javax.swing.JPanel mainPanel;
   protected javax.swing.JCheckBox preventNoWhere;
+  protected javax.swing.JCheckBox confirmDestructive;
   protected javax.swing.JCheckBox readOnly;
   protected javax.swing.JCheckBox rememberExplorerSchema;
   protected javax.swing.JCheckBox removeComments;
