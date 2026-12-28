@@ -17,6 +17,8 @@
  */
 package workbench.ai;
 
+import workbench.resource.ResourceMgr;
+
 /**
  * The AI services that can be used to generate SQL.
  * <br/>
@@ -28,7 +30,12 @@ public enum AiService
   ANTHROPIC("anthropic", "Claude (Anthropic)", Protocol.ANTHROPIC, "https://api.anthropic.com", "/v1", "claude-sonnet-5-5"),
   OPENAI("openai", "ChatGPT (OpenAI)", Protocol.OPENAI, "https://api.openai.com", "/v1", "gpt-6.2-sol"),
   GEMINI("gemini", "Gemini (Google)", Protocol.GEMINI, "https://generativelanguage.googleapis.com", "/v1beta", "gemini-3.6-flash"),
-  DEEPSEEK("deepseek", "DeepSeek", Protocol.OPENAI, "https://api.deepseek.com", "", "deepseek-flash");
+  DEEPSEEK("deepseek", "DeepSeek", Protocol.OPENAI, "https://api.deepseek.com", "", "deepseek-flash"),
+  /**
+   * No API: the text is copied to the clipboard and the user pastes it into a chat in the browser,
+   * then pastes the answer back. The "base URL" is the address of the chat.
+   */
+  WEB_CHAT("webchat", "Browser chat", Protocol.WEB, "https://claude.ai/new", "", "");
 
   /**
    * The format that is used to talk to the service.
@@ -38,7 +45,9 @@ public enum AiService
   {
     ANTHROPIC,
     OPENAI,
-    GEMINI
+    GEMINI,
+    /** No service: the user copies the text to a chat in the browser by hand */
+    WEB
   }
 
   private final String id;
@@ -68,7 +77,26 @@ public enum AiService
 
   public String getDisplayName()
   {
+    // the name of the other services is the name of a product, only this one has to be translated
+    if (this == WEB_CHAT) return ResourceMgr.getString("LblAiServiceWebChat");
     return displayName;
+  }
+
+  /**
+   * Checks if the service is reached through a programming interface (API). If not, the user has to copy
+   * the text to a chat and the answer back.
+   */
+  public boolean isApi()
+  {
+    return protocol != Protocol.WEB;
+  }
+
+  /**
+   * Checks if a key is needed to use the service.
+   */
+  public boolean requiresKey()
+  {
+    return isApi();
   }
 
   public Protocol getProtocol()
@@ -112,6 +140,6 @@ public enum AiService
   @Override
   public String toString()
   {
-    return displayName;
+    return getDisplayName();
   }
 }

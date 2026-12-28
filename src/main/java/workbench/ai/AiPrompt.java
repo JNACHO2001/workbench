@@ -52,6 +52,14 @@ public class AiPrompt
   }
 
   /**
+   * The text for a chat in the browser, where the rules and the question are pasted together.
+   */
+  public String toChatText()
+  {
+    return system + "\n\n----------------------------------------\n\n" + user;
+  }
+
+  /**
    * The size of the text that is sent, in characters.
    */
   public int length()

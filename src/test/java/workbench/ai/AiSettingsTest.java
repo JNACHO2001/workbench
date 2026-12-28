@@ -179,4 +179,39 @@ public class AiSettingsTest
     assertEquals(AiService.DEEPSEEK, provider.getService());
     assertEquals("special", provider.getModel());
   }
+
+  @Test
+  public void testChatInTheBrowserNeedsNoKey()
+  {
+    assertTrue(AiSettings.hasKey(AiService.WEB_CHAT));
+    assertEquals(AiService.WEB_CHAT.getDefaultBaseUrl(), AiSettings.getBaseUrl(AiService.WEB_CHAT));
+
+    AiSettings.setBaseUrl(AiService.WEB_CHAT, "  https://chatgpt.com/  ");
+    assertEquals("https://chatgpt.com/", AiSettings.getBaseUrl(AiService.WEB_CHAT));
+
+    // the standard address is not stored, so that a later change of the standard is used
+    AiSettings.setBaseUrl(AiService.WEB_CHAT, AiService.WEB_CHAT.getDefaultBaseUrl());
+    assertEquals(AiService.WEB_CHAT.getDefaultBaseUrl(), AiSettings.getBaseUrl(AiService.WEB_CHAT));
+    assertEquals("", Settings.getInstance().getProperty(AiSettings.PROP_PREFIX + "webchat.url", ""));
+
+    AiSettings.setBaseUrl(AiService.WEB_CHAT, "https://chatgpt.com/");
+    AiSettings.setBaseUrl(AiService.WEB_CHAT, "  ");
+    assertEquals(AiService.WEB_CHAT.getDefaultBaseUrl(), AiSettings.getBaseUrl(AiService.WEB_CHAT));
+  }
+
+  @Test
+  public void testAnyKey()
+  {
+    // the chat in the browser does not count, unless the user chose it: otherwise the schema would be read
+    // in the background for everybody who has not configured anything
+    assertFalse(AiSettings.hasAnyKey());
+
+    AiSettings.setKey(AiService.OPENAI, "some-key");
+    assertTrue(AiSettings.hasAnyKey());
+    AiSettings.setKey(AiService.OPENAI, "");
+    assertFalse(AiSettings.hasAnyKey());
+
+    AiSettings.setDefaultService(AiService.WEB_CHAT);
+    assertTrue(AiSettings.hasAnyKey());
+  }
 }

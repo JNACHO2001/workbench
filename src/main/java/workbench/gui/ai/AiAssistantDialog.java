@@ -33,6 +33,7 @@ import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -75,6 +76,7 @@ import workbench.ai.AssistantSession;
 import workbench.ai.GeneratedSql;
 import workbench.ai.SchemaTarget;
 import workbench.ai.SqlAssistant;
+import workbench.ai.WebChatProvider;
 import workbench.log.CallerInfo;
 import workbench.log.LogMgr;
 import workbench.resource.ResourceMgr;
@@ -511,6 +513,34 @@ public class AiAssistantDialog
     start(Job.GENERATE);
   }
 
+  /**
+   * Asks the user to paste the text into a chat in the browser, and to bring the answer back.
+   * <br/>
+   * This is called in the thread that waits for the answer, the window is shown in the event dispatching thread.
+   */
+  private String askInBrowser(WebChatProvider.Request request)
+    throws AiException
+  {
+    final String[] answer = new String[1];
+    try
+    {
+      SwingUtilities.invokeAndWait(() -> answer[0] = WebChatDialog.ask(this, request));
+    }
+    catch (InterruptedException ex)
+    {
+      Thread.currentThread().interrupt();
+      throw new AiException(AiException.Kind.CANCELLED, "");
+    }
+    catch (InvocationTargetException ex)
+    {
+      LogMgr.logError(new CallerInfo(){}, "Could not show the window for the chat in the browser", ex.getCause());
+      throw new AiException(AiException.Kind.OTHER, String.valueOf(ex.getCause()));
+    }
+
+    if (answer[0] == null) throw new AiException(AiException.Kind.CANCELLED, "");
+    return answer[0];
+  }
+
   private void onPreview()
   {
     if (currentTask != null) return;
@@ -796,6 +826,12 @@ public class AiAssistantDialog
         else
         {
           AiProvider provider = job == Job.GENERATE ? AiProviders.create(service) : null;
+          WebChatProvider webChat = null;
+          if (provider instanceof WebChatProvider wcp)
+          {
+            webChat = wcp;
+            webChat.setAnswerHandler(AiAssistantDialog.this::askInBrowser);
+          }
           List<String> detailTables = new ArrayList<>(tables);
 
           // a very large schema: the AI chooses the tables that are needed (only the names are sent),
@@ -811,6 +847,8 @@ public class AiAssistantDialog
                 waitingForAi = true;
                 if (!cancelled)
                 {
+                  // with the chat in the browser the user has to do this step by hand as well
+                  if (webChat != null) webChat.setStep(1, 2);
                   List<String> chosenByAi = assistant.pickTables(provider, target, allNames, request, currentSql);
                   detailTables.addAll(chosenByAi);
                   picked = chosenByAi;
@@ -836,7 +874,8 @@ public class AiAssistantDialog
           }
           if (prompt != null && job == Job.GENERATE && !cancelled)
           {
-            String waiting = ResourceMgr.getFormattedString("MsgAiWaiting", service.getDisplayName());
+            String waiting = webChat != null ? ResourceMgr.getString("MsgAiWaitingWebChat") : ResourceMgr.getFormattedString("MsgAiWaiting", service.getDisplayName());
+            if (webChat != null) webChat.setStep(pickedByAi ? 2 : 0, pickedByAi ? 2 : 0);
             if (!picked.isEmpty())
             {
               waiting += "\n" + ResourceMgr.getFormattedString("MsgAiPickedTables", String.join(", ", picked));

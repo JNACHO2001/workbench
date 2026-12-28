@@ -278,6 +278,7 @@ public class AiProvidersTest
     String body = "{\"error\":{\"message\":\"Something happened\"}}";
     for (AiService service : AiService.values())
     {
+      if (!service.isApi()) continue;
       assertEquals(AiException.Kind.BAD_KEY, fail(service, 401, body).getKind(), service.toString());
       assertEquals(AiException.Kind.BAD_KEY, fail(service, 403, body).getKind(), service.toString());
       assertEquals(AiException.Kind.MODEL_NOT_FOUND, fail(service, 404, body).getKind(), service.toString());
@@ -343,6 +344,7 @@ public class AiProvidersTest
     FakeTransport transport = new FakeTransport(200, "{}");
     for (AiService service : AiService.values())
     {
+      if (!service.isApi()) continue;
       AiProvider noKey = AiProviders.create(service, "  ", "model", null, transport, TIMEOUT);
       AiException ex = assertThrows(AiException.class, () -> noKey.complete(PROMPT));
       assertEquals(AiException.Kind.NO_KEY, ex.getKind());
@@ -459,15 +461,16 @@ public class AiProvidersTest
   @Test
   public void testServices()
   {
-    assertEquals(4, AiService.values().length);
+    assertEquals(5, AiService.values().length);
     assertSame(AiService.OPENAI, AiService.fromId(" OpenAI "));
     assertNull(AiService.fromId("nothing"));
     assertNull(AiService.fromId(null));
     for (AiService service : AiService.values())
     {
+      assertSame(service, AiService.fromId(service.getId()));
+      if (!service.isApi()) continue;
       assertFalse(service.getDefaultModel().isEmpty());
       assertTrue(service.getDefaultBaseUrl().startsWith("https://"));
-      assertSame(service, AiService.fromId(service.getId()));
     }
   }
 }
